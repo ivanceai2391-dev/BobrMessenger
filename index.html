@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6fed">
+<title>BobrShare</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🦫%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bgc:#eaf1ff;--b1:#7aa7ff;--b2:#6ee7b7;--b3:#c9a8ff;--glass:rgba(255,255,255,.42);--edge:rgba(255,255,255,.78);--sh:0 10px 36px rgba(40,60,110,.16);--ink:#14171f;--mut:#5f6b7d;--line:rgba(120,140,180,.3);--acc:#2f6fed;--accInk:#fff;--ok:#1fa971;--bad:#d33;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bgc:#0a0d14;--b1:#2b4fd8;--b2:#0f8a63;--b3:#6a3fc9;--glass:rgba(28,34,48,.45);--edge:rgba(255,255,255,.17);--sh:0 10px 36px rgba(0,0,0,.45);--ink:#eef0f5;--mut:#9aa4b5;--line:rgba(255,255,255,.13);--acc:#6b95ff;--accInk:#0b1020;color-scheme:dark}}
+*{box-sizing:border-box}
+html{background:var(--bgc);height:100%}
+body{margin:0;height:100%;color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.bg i{position:absolute;border-radius:50%;filter:blur(64px);opacity:.8;animation:fl 20s ease-in-out infinite alternate}
+.bg i:nth-child(1){width:46vmax;height:46vmax;left:-10vmax;top:-12vmax;background:var(--b1)}
+.bg i:nth-child(2){width:40vmax;height:40vmax;right:-12vmax;top:22vh;background:var(--b2);animation-delay:-7s}
+.bg i:nth-child(3){width:38vmax;height:38vmax;left:24vw;bottom:-18vmax;background:var(--b3);animation-delay:-13s}
+@keyframes fl{to{transform:translate(6vmax,-4vmax) scale(1.14)}}
+.glass{position:relative;background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);border:1px solid var(--edge);box-shadow:var(--sh),inset 0 1px 0 var(--edge),inset 0 -1px 0 rgba(255,255,255,.08)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.32),transparent 42%);opacity:.55;pointer-events:none}
+.app{display:grid;grid-template-columns:288px minmax(0,1fr);gap:14px;height:100%;padding:14px}
+.side{border-radius:26px;padding:16px 12px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.brand{font-weight:700;font-size:18px;display:flex;align-items:center;gap:8px;padding:0 6px 4px}
+.brand i{width:30px;height:30px;border-radius:9px;background:var(--acc);color:var(--accInk);display:grid;place-items:center;font-style:normal;font-size:16px}
+h3{margin:6px 6px 0;font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.mine{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;background:var(--line)}
+#devs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;min-height:0}
+#devs:empty::before{content:"Устройств пока нет. Они появятся, когда ты отправишь файл или кто-то отправит файл тебе.";color:var(--mut);font-size:13px;padding:6px}
+.it{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:1px solid transparent;border-radius:16px;background:none;text-align:left;transition:background .2s,border-color .2s,box-shadow .2s}
+.it:hover{background:var(--line)}
+.it.sel{background:var(--glass);border-color:var(--edge);box-shadow:0 0 0 2px var(--acc)}
+.it.drag{background:var(--line);box-shadow:0 0 0 2px var(--ok)}
+.it.off{opacity:.6}
+.tx{flex:1;min-width:0}.tx b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.tx small{color:var(--mut);font-size:12px}
+.av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.onl{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mut);margin-right:5px}
+.onl.g{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.x{border:0;background:none;color:var(--mut);font-size:15px;padding:4px 6px;border-radius:8px}
+.main{display:flex;flex-direction:column;gap:14px;min-width:0;overflow-y:auto;padding:0 2px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#net{font-size:12px;color:var(--mut)}
+.ib{width:42px;height:42px;border-radius:50%;border:1px solid var(--edge);font-size:18px;display:grid;place-items:center;padding:0;background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:var(--sh)}
+#mb{visibility:hidden}
+.hero{display:flex;flex-direction:column;align-items:center;gap:16px;padding:26px 0 10px}
+.send{position:relative;width:180px;height:180px;border-radius:50%;border:1px solid rgba(255,255,255,.75);color:#fff;font:700 19px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.6),transparent 44%),linear-gradient(160deg,#4ade80,#16a34a);box-shadow:0 0 0 7px rgba(74,222,128,.2),0 16px 56px rgba(34,197,94,.6),inset 0 2px 0 rgba(255,255,255,.75),inset 0 -10px 20px rgba(0,90,35,.3);transition:transform .25s cubic-bezier(.2,.9,.3,1.3)}
+.send:hover{transform:scale(1.05)}.send:active{transform:scale(.96)}
+.send svg{width:46px;height:46px;filter:drop-shadow(0 2px 4px rgba(0,80,30,.4))}
+.send s{position:absolute;inset:0;border-radius:50%;border:2px solid #4ade80;opacity:0;animation:png 2.8s ease-out infinite;pointer-events:none}
+.send s:nth-child(2){animation-delay:1.4s}
+@keyframes png{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.75)}}
+.dg .send{transform:scale(1.14)}
+.chip{border-radius:22px;padding:9px 18px;font-weight:600;display:flex;align-items:center;gap:4px;max-width:92%}
+.chip b{font:700 15px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em}
+.chip.on{box-shadow:var(--sh),0 0 0 2px var(--ok)}
+.hint{margin:0;color:var(--mut);font-size:13px}
+@media (hover:none){.hint{display:none}}
+.btn{border:1px solid var(--edge);border-radius:12px;padding:9px 16px;background:var(--glass);font-weight:600;box-shadow:inset 0 1px 0 var(--edge)}
+.btn.p{background:var(--acc);color:var(--accInk);border-color:transparent}
+.btn:active{transform:scale(.97)}
+.row{display:flex;gap:8px}
+input[type=text]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.25);color:var(--ink);font:inherit;outline:none}
+input[type=text]:focus{border-color:var(--acc)}
+#ci{text-transform:uppercase;letter-spacing:.05em}
+#ci::placeholder{text-transform:none;letter-spacing:0}
+.lbl{color:var(--mut);font-size:13px}
+.note{font-size:12px;color:var(--mut);margin:0}
+.tw:has(#trs:empty){display:none}
+#trs{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.tr{display:grid;grid-template-columns:40px 1fr auto;gap:2px 12px;align-items:center;padding:12px 14px;border-radius:20px;animation:in .45s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes in{from{opacity:0;transform:translateY(16px) scale(.95)}}
+.ti{grid-area:1/1/3/2;width:40px;height:40px;border-radius:12px;background:var(--line);display:grid;place-items:center;font-size:20px}
+.tn{grid-area:1/2;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ts{grid-area:2/2;color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tp{grid-area:1/3/3/4;font:700 20px ui-monospace,Menlo,Consolas,monospace;min-width:3.6ch;text-align:right}
+.bar{grid-area:3/1/4/4;height:9px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;border-radius:5px;background:var(--acc);transition:width .2s linear,background .3s}
+.run .bar i{background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%) 0 0/200% 100%,var(--acc);animation:sh 1.1s linear infinite}
+@keyframes sh{to{background-position:-200% 0,0 0}}
+.wait .bar i{width:30%!important;animation:ind 1.3s ease-in-out infinite;opacity:.55}
+.offer .bar i{width:0!important}
+@keyframes ind{0%{margin-left:-30%}100%{margin-left:100%}}
+.ok .bar i{background:var(--ok)}.ok .tp{color:var(--ok);animation:pp .5s}
+.err .bar i,.rej .bar i{background:var(--bad)}.err .tp,.rej .tp{color:var(--bad)}
+@keyframes pp{40%{transform:scale(1.35)}}
+.ta{grid-area:4/1/5/4;display:flex;gap:8px;margin-top:8px}.ta:empty{display:none}
+.ta .btn{padding:7px 14px;font-size:14px}
+.ov{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(10,15,30,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.ov.show{display:flex;animation:fd .25s}
+@keyframes fd{from{opacity:0}}
+.modal{width:min(420px,100%);border-radius:28px;padding:20px;display:flex;flex-direction:column;gap:12px;animation:mp .38s cubic-bezier(.2,.9,.3,1.2);max-height:100%;overflow:auto}
+@keyframes mp{from{opacity:0;transform:translateY(14px) scale(.93)}}
+.modal h2{margin:0;font-size:18px}
+#sl{display:flex;flex-direction:column;gap:6px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sw input{-webkit-appearance:none;appearance:none;width:54px;height:32px;padding:0;border:0;border-radius:16px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .25s}
+.sw input::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.sw input:checked{background:var(--ok)}.sw input:checked::after{transform:translateX(22px)}
+.scrim{display:none}
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;padding:10px 18px;border-radius:22px;font-size:14px;transition:.3s;pointer-events:none;z-index:40;max-width:90%}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:799px){
+ .app{grid-template-columns:1fr;padding:10px}
+ #mb{visibility:visible}
+ .side{position:fixed;z-index:21;left:10px;top:calc(10px + env(safe-area-inset-top,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(310px,86vw);transform:translateX(-125%);transition:transform .38s cubic-bezier(.2,.9,.3,1)}
+ .menu .side{transform:none}
+ .scrim{position:fixed;inset:0;z-index:20;background:rgba(10,15,30,.3);opacity:0;pointer-events:none;transition:opacity .3s;display:block}
+ .menu .scrim{opacity:1;pointer-events:auto}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i><i></i></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+ <aside class="side glass">
+  <div class="brand"><i>🦫</i>BobrShare</div>
+  <div class="mine"><div class="av" style="background:var(--acc)">🦫</div><div class="tx"><b id="mine"></b><small>Это устройство</small></div></div>
+  <h3>Устройства</h3>
+  <div id="devs"></div>
+ </aside>
+
+ <div class="main">
+  <div class="top">
+   <button class="ib" id="mb" aria-label="Устройства">☰</button>
+   <span id="net">Подключаюсь…</span>
+   <button class="ib" id="gear" aria-label="Настройки">⚙</button>
+  </div>
+
+  <section class="hero">
+   <button class="send" id="send"><s></s><s></s><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Отправить</button>
+   <button class="chip glass" id="chip"></button>
+   <button class="chip glass" id="cc">Мой код&nbsp;<b id="mycode"></b></button>
+   <p class="hint">или перетащи файлы в окно</p>
+  </section>
+
+  <section class="tw"><h3>Передачи</h3><div id="trs"></div></section>
+ </div>
+</div>
+
+<div class="ov" id="ov"><div class="modal glass">
+ <h2 id="st">Кому отправить?</h2>
+ <div id="sl"></div>
+ <div class="lbl">Или введи код получателя</div>
+ <div class="row"><input type="text" id="ci" placeholder="Например K7M2P-9XQ4A" maxlength="11" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn p" id="go">ОК</button></div>
+ <button class="btn" id="c1">Закрыть</button>
+</div></div>
+
+<div class="ov" id="ov2"><div class="modal glass">
+ <h2>Настройки</h2>
+ <div><div class="lbl">Название этого устройства</div><input type="text" id="nm" maxlength="30" autocomplete="off"></div>
+ <p class="note">Браузер не отдаёт настоящее имя компьютера, поэтому берём модель или систему. Здесь можно задать своё.</p>
+ <label class="sw"><span><b>Принимать файлы автоматически</b><br><span class="note">Выключено: сначала спросим подтверждение. Включено: файлы сразу сохраняются в «Загрузки».</span></span><input type="checkbox" id="au"></label>
+ <p class="note" id="cap"></p>
+ <button class="btn p" id="c2">Готово</button>
+</div></div>
+
+<input type="file" id="fi" multiple hidden>
+<div id="toast" class="glass"></div>
+
+<script>
+const $=s=>document.querySelector(s),ALPH='23456789ABCDEFGHJKMNPQRSTUVWXYZ',CH=262144,T=new Map(),peers=new Map(),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=s=>$(s).classList.add('show'),hide=s=>$(s).classList.remove('show');
+const okCode=s=>!!s&&s.length==10&&[...s].every(c=>ALPH.includes(c));
+const fmt=c=>c.slice(0,5)+'-'+c.slice(5);
+const parse=s=>{const u=String(s).toUpperCase().replace(/[^A-Z0-9]/g,'');return okCode(u)?u:null};
+const fs=n=>{const u=['Б','КБ','МБ','ГБ','ТБ','ПБ'];let i=0;while(n>=1024&&i<5){n/=1024;i++}return(i?n.toFixed(n<10?2:n<100?1:0):n)+' '+u[i]};
+const tm=s=>{s=Math.max(0,Math.round(s));const H=s/3600|0,M=s%3600/60|0,S=String(s%60).padStart(2,'0');return H?H+':'+String(M).padStart(2,'0')+':'+S:M+':'+S};
+const hash=s=>[...s].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)>>>0;
+const ico=n=>{n=n.toLowerCase();return/\.(jpe?g|png|gif|webp|heic|svg|bmp)$/.test(n)?'🖼':/\.(mp4|mkv|mov|avi|webm)$/.test(n)?'🎞':/\.(mp3|wav|flac|ogg|m4a)$/.test(n)?'🎵':/\.(zip|rar|7z|tar|gz|iso)$/.test(n)?'🗜':/\.pdf$/.test(n)?'📕':'📄'};
+let tt;const toast=s=>{const e=$('#toast');e.textContent=s;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2800)};
+
+/* ---------- код и имя устройства ---------- */
+let code=ls.get('fs_code');
+if(!okCode(code)){code=[...crypto.getRandomValues(new Uint8Array(10))].map(x=>ALPH[x%31]).join('');ls.set('fs_code',code)}
+const ua=navigator.userAgent;
+let defName=(/Android/.test(ua)?'Android':/iPhone|iPad/.test(ua)?'iOS':/Windows/.test(ua)?'Windows':/Mac/.test(ua)?'Mac':/Linux/.test(ua)?'Linux':'Устройство')+' · '+code.slice(0,4);
+let auto=ls.get('fs_auto')==='1',sel=null,pending=null;
+const myName=()=>(ls.get('fs_name')||'').trim()||defName;
+async function detect(){try{const d=await navigator.userAgentData.getHighEntropyValues(['model','platform']),s=d.model||d.platform;if(s)defName=s+' · '+code.slice(0,4)}catch(e){}}
+const FSA=!!window.showSaveFilePicker,OPFS=!!(window.FileSystemFileHandle&&FileSystemFileHandle.prototype.createWritable&&navigator.storage&&navigator.storage.getDirectory);
+$('#cap').textContent='Размер файлов не ограничен: отправка идёт кусками прямо с диска. '+(FSA?'При ручном подтверждении приём пишется сразу на выбранное место на диске.':OPFS?'Приём идёт через временное хранилище браузера — нужен запас места на диске.':'Этот браузер при приёме держит файл в памяти — для огромных файлов лучше Chrome или Edge.');
+(async()=>{try{const r=await navigator.storage.getDirectory();for await(const[n]of r.entries())r.removeEntry(n).catch(()=>{})}catch(e){}})();
+
+let saved={};try{saved=JSON.parse(ls.get('fs_peers')||'{}')}catch(e){}
+const savePeers=()=>ls.set('fs_peers',JSON.stringify(saved));
+Object.keys(saved).forEach(id=>okCode(id)&&peers.set(id,{id,name:saved[id],c:null,on:false}));
+
+/* ---------- сеть (PeerJS: брокер только знакомит, файлы идут напрямую) ---------- */
+const LIBS=['https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
+const lib=u=>new Promise(r=>{const s=h('script');s.src=u;s.onload=()=>r(1);s.onerror=()=>r(0);document.head.append(s)});
+let peer,manual=0,conflict=false;
+const setNet=(t,bad)=>{const n=$('#net');n.textContent=t;n.style.color=bad?'var(--bad)':''};
+async function start(){
+ setNet('Подключаюсь…');
+ for(const u of LIBS){if(window.Peer)break;await lib(u)}
+ if(!window.Peer){setNet('Нет связи с сетью',1);return setTimeout(start,8000)}
+ const p=peer=new Peer('fs-'+code,{debug:0});
+ p.on('open',()=>{setNet('● в сети');peers.forEach(x=>link(x.id))});
+ p.on('connection',attach);
+ p.on('disconnected',()=>{setNet('Переподключаюсь…');setTimeout(()=>{try{p.reconnect()}catch(e){}},1500)});
+ p.on('close',()=>{if(!conflict)setTimeout(start,4000)});
+ p.on('error',e=>{
+  if(e.type==='peer-unavailable')return;
+  if(e.type==='unavailable-id'){conflict=true;setNet('Этот код уже открыт в другой вкладке',1)}
+ });
+}
+function link(id){const x=peers.get(id);if(!peer||!peer.open||(x&&x.on))return;attach(peer.connect('fs-'+id,{reliable:true}))}
+function attach(c){
+ const id=c.peer.slice(3);
+ c.on('open',()=>{let x=peers.get(id);if(!x){x={id,name:'Устройство'};peers.set(id,x)}x.c=c;x.on=true;if(!sel)sel=id;c.send({t:'hi',n:myName()});render()});
+ c.on('data',m=>onData(id,c,m));
+ c.on('close',()=>{const x=peers.get(id);if(x&&x.c===c){x.on=false;x.c=null;failAll(id);render()}});
+ c.on('error',()=>{});
+}
+setInterval(()=>peers.forEach(x=>!x.on&&link(x.id)),15000);
+async function viaCode(c){
+ if(!peers.has(c))peers.set(c,{id:c,name:'Устройство',c:null,on:false});
+ link(c);toast('Подключаюсь…');
+ for(let i=0;i<40&&!(peers.get(c)||{}).on;i++)await sleep(300);
+ const x=peers.get(c);
+ if(!x||!x.on){if(!saved[c])peers.delete(c);render();toast('Устройство с таким кодом сейчас не в сети');return false}
+ return true;
+}
+
+/* ---------- интерфейс ---------- */
+function render(){
+ $('#mine').textContent=myName();
+ const L=$('#devs');L.textContent='';
+ [...peers.values()].sort((a,b)=>b.on-a.on).forEach(x=>{
+  const r=h('div','it'+(x.on?'':' off')+(x.id===sel?' sel':'')),av=h('div','av',(x.name||'?')[0].toUpperCase()),tx=h('div','tx'),s=h('small');
+  r.setAttribute('role','button');r.tabIndex=0;
+  av.style.background='hsl('+hash(x.id)%360+' 55% 48%)';
+  s.append(h('span','onl'+(x.on?' g':'')),document.createTextNode(x.on?'в сети':'не в сети'));
+  tx.append(h('b',0,x.name),s);r.append(av,tx);
+  const d=h('button','x','✕');d.title='Забыть устройство';
+  d.onclick=e=>{e.stopPropagation();if(x.c)try{x.c.close()}catch(_){}peers.delete(x.id);delete saved[x.id];savePeers();if(sel===x.id)sel=null;render()};
+  r.append(d);
+  r.onclick=()=>{if(x.on){sel=x.id;document.body.classList.remove('menu');render()}else{link(x.id);toast('Подключаюсь…')}};
+  r.ondragover=e=>{e.preventDefault();e.stopPropagation();r.classList.add('drag')};
+  r.ondragleave=()=>r.classList.remove('drag');
+  r.ondrop=e=>{e.preventDefault();e.stopPropagation();dc=0;document.body.classList.remove('dg');r.classList.remove('drag');sendFiles(x.id,[...e.dataTransfer.files])};
+  L.append(r);
+ });
+ const s=peers.get(sel),c=$('#chip');c.textContent='';
+ if(s)c.append(h('span','onl'+(s.on?' g':'')),document.createTextNode('Кому: '+s.name));else c.textContent='Выбрать получателя';
+ c.classList.toggle('on',!!(s&&s.on));
+ if($('#ov').classList.contains('show'))rsl();
+ T.forEach(mark);
+}
+function rsl(){
+ const L=$('#sl');L.textContent='';
+ const on=[...peers.values()].filter(x=>x.on);
+ if(!on.length)L.append(h('div','note','Сейчас нет устройств в сети.'));
+ on.forEach(x=>{
+  const b=h('button','it'+(x.id===sel?' sel':'')),av=h('div','av',(x.name||'?')[0].toUpperCase()),tx=h('div','tx');
+  av.style.background='hsl('+hash(x.id)%360+' 55% 48%)';
+  tx.append(h('b',0,x.name),h('small',0,fmt(x.id)));b.append(av,tx);b.onclick=()=>choose(x.id);L.append(b);
+ });
+}
+function openSheet(files){pending=files||null;$('#st').textContent=files?'Кому отправить?':'Выбор получателя';rsl();show('#ov')}
+function choose(id){sel=id;hide('#ov');render();if(pending){const f=pending;pending=null;sendFiles(id,f)}}
+async function submitCode(){
+ const c=parse($('#ci').value);
+ if(!c)return toast('Код состоит из 10 символов');
+ if(c===code)return toast('Это код твоего устройства');
+ $('#ci').value='';
+ if(await viaCode(c))choose(c);
+}
+function startSend(files){
+ files=files.filter(f=>f.size>0||f.type);
+ if(!files.length)return;
+ const x=sel&&peers.get(sel);
+ if(x&&x.on)sendFiles(sel,files);else openSheet(files);
+}
+const fi=$('#fi');
+$('#send').onclick=()=>{fi.value='';fi.click()};
+fi.onchange=()=>startSend([...fi.files]);
+$('#chip').onclick=()=>openSheet(null);
+$('#cc').onclick=async()=>{try{await navigator.clipboard.writeText(fmt(code));toast('Код скопирован')}catch(e){toast('Не удалось скопировать')}};
+$('#mycode').textContent=fmt(code);
+$('#go').onclick=submitCode;$('#ci').onkeydown=e=>e.key==='Enter'&&submitCode();
+$('#ci').oninput=e=>{const u=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,10);e.target.value=u.length>5?fmt(u):u};
+$('#c1').onclick=()=>{pending=null;hide('#ov')};
+$('#ov').onclick=e=>{if(e.target.id==='ov'){pending=null;hide('#ov')}};
+$('#gear').onclick=()=>{$('#nm').value=ls.get('fs_name')||'';$('#nm').placeholder=defName;$('#au').checked=auto;show('#ov2')};
+$('#c2').onclick=()=>hide('#ov2');$('#ov2').onclick=e=>{if(e.target.id==='ov2')hide('#ov2')};
+$('#au').onchange=e=>{auto=e.target.checked;ls.set('fs_auto',auto?'1':'0');toast(auto?'Файлы будут приниматься автоматически':'Перед приёмом будем спрашивать')};
+$('#nm').oninput=()=>{ls.set('fs_name',$('#nm').value.trim());$('#mine').textContent=myName();peers.forEach(x=>x.on&&x.c.send({t:'hi',n:myName()}))};
+$('#mb').onclick=()=>document.body.classList.toggle('menu');
+$('#scrim').onclick=()=>document.body.classList.remove('menu');
+let dc=0;
+addEventListener('dragenter',()=>{dc++;document.body.classList.add('dg')});
+addEventListener('dragleave',()=>{if(--dc<=0){dc=0;document.body.classList.remove('dg')}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();dc=0;document.body.classList.remove('dg');startSend([...e.dataTransfer.files])});
+addEventListener('beforeunload',e=>{if([...T.values()].some(t=>t.st==='run')){e.preventDefault();e.returnValue=''}});
+
+/* ---------- карточки передач ---------- */
+const dirty=new Set();let raf=0;
+const mark=t=>{dirty.add(t);raf||(raf=requestAnimationFrame(()=>{raf=0;const n=performance.now();dirty.forEach(t=>draw(t,n));dirty.clear()}))};
+function stx(t){
+ const who=(t.dir==='out'?'Кому: ':'От: ')+((peers.get(t.peer)||{}).name||'');let s;
+ if(t.note)s=t.note;
+ else if(t.st==='wait')s='Ждём подтверждения…';
+ else if(t.st==='offer')s='Хочет отправить вам файл';
+ else if(t.st==='run')s=t.dir==='out'&&t.done>=t.size?'Доставляем…':t.v>0?fs(t.v)+'/с · ещё '+tm((t.size-t.done)/t.v):'Старт…';
+ else if(t.st==='ok')s=t.dir==='out'?'Отправлено':t.disk?'Сохранено на диск':'Получено';
+ else if(t.st==='rej')s='Отклонено';else s='Ошибка';
+ return who+' · '+fs(t.size)+' · '+s;
+}
+function draw(t,now){
+ if(t.st==='run'&&now-t.lt>500){const v=(t.done-t.l0)/((now-t.lt)/1000);t.v=t.v?t.v*.6+v*.4:v;t.lt=now;t.l0=t.done}
+ const p=t.st==='ok'?100:t.size?Math.min(99,Math.floor(t.done/t.size*100)):0;
+ t.el.className='tr glass '+t.st;
+ t.tp.textContent=t.st==='run'||t.st==='ok'?p+'%':t.st==='err'||t.st==='rej'?'✕':'';
+ t.bi.style.width=(t.st==='ok'?100:t.size?t.done/t.size*100:0)+'%';
+ t.ts.textContent=stx(t);
+}
+function setSt(t,s){
+ t.st=s;t.ta.textContent='';
+ const b=(x,f,p)=>{const e=h('button','btn'+(p?' p':''),x);e.onclick=f;t.ta.append(e)};
+ if(s==='offer'){b('Принять',()=>accept(t),1);b('Отклонить',()=>decline(t))}
+ else if(s==='wait'||s==='run')b('Отмена',()=>cancel(t));
+ else{if(s==='ok'&&t.url)b('Сохранить',()=>dl(t),1);b('Убрать',()=>{t.el.remove();T.delete(t.id);if(t.url)URL.revokeObjectURL(t.url)})}
+ mark(t);
+}
+function mk(t){
+ Object.assign(t,{done:0,q:Promise.resolve(),lt:performance.now(),l0:0,v:0});
+ t.acc=new Promise(r=>t.res=r);
+ const e=t.el=h('div','tr glass');
+ t.tp=h('div','tp');t.ts=h('small','ts');t.ta=h('div','ta');t.bi=h('i');
+ const bar=h('div','bar');bar.append(t.bi);
+ e.append(h('div','ti',ico(t.name)),h('div','tn',t.name),t.tp,t.ts,bar,t.ta);
+ $('#trs').prepend(e);T.set(t.id,t);setSt(t,t.st);return t;
+}
+function dl(t){const a=h('a');a.href=t.url;a.download=t.name;document.body.append(a);a.click();a.remove()}
+function end(t,st,note){if(!['wait','offer','run'].includes(t.st))return;t.res&&t.res(false);if(t.sink&&t.sink.abort)t.sink.abort();if(note)t.note=note;setSt(t,st)}
+const failAll=id=>T.forEach(t=>t.peer===id&&end(t,'err','Связь потеряна'));
+const live=t=>t.c&&t.c.open;
+function cancel(t){if(live(t))t.c.send({t:'x',id:t.id});end(t,'err','Отменено')}
+function decline(t){if(live(t))t.c.send({t:'r',id:t.id});end(t,'rej')}
+
+/* ---------- отправка ---------- */
+function sendFiles(id,files){
+ const x=peers.get(id);if(!x||!x.on)return toast('Устройство не в сети');
+ files.forEach(f=>{
+  const t=mk({id:Math.random().toString(36).slice(2,10)+Date.now().toString(36),dir:'out',peer:id,name:f.name,size:f.size,file:f,c:x.c,st:'wait'});
+  x.c.send({t:'o',id:t.id,n:f.name,s:f.size,y:f.type});run(t);
+ });
+}
+async function run(t){
+ if(!await t.acc)return;
+ setSt(t,'run');t.lt=performance.now();
+ try{
+  const dch=t.c.dataChannel;
+  for(let o=0;o<t.size&&t.st==='run';o+=CH){
+   const buf=await t.file.slice(o,o+CH).arrayBuffer();
+   while(dch.bufferedAmount>2e6&&t.st==='run')await sleep(15);
+   if(t.st!=='run')return;
+   t.c.send({t:'c',id:t.id,d:buf});
+   t.done=Math.max(t.done,o+buf.byteLength-dch.bufferedAmount);mark(t);
+  }
+  if(t.st==='run')t.c.send({t:'e',id:t.id});
+ }catch(e){end(t,'err','Ошибка чтения или связи')}
+}
+
+/* ---------- приём ---------- */
+async function sink(t,auto){
+ if(FSA&&!auto){
+  try{const fh=await showSaveFilePicker({suggestedName:t.name}),w=await fh.createWritable();
+   return{disk:1,w:b=>w.write(b),end:()=>w.close().then(()=>null),abort:()=>Promise.resolve(w.abort()).catch(()=>{})}}
+  catch(e){if(e.name==='AbortError')return null}
+ }
+ if(OPFS){
+  try{const r=await navigator.storage.getDirectory(),fh=await r.getFileHandle(t.id,{create:true}),w=await fh.createWritable();
+   return{w:b=>w.write(b),end:async()=>{await w.close();return fh.getFile()},abort:()=>Promise.resolve(w.abort()).catch(()=>{})}}
+  catch(e){}
+ }
+ const p=[];return{w:b=>{p.push(b)},end:async()=>new Blob(p,{type:t.type||'application/octet-stream'}),abort(){p.length=0}};
+}
+async function accept(t,a){
+ const s=await sink(t,a);if(!s)return;
+ if(!live(t)){if(s.abort)s.abort();return}
+ t.sink=s;t.disk=!!s.disk;t.lt=performance.now();setSt(t,'run');t.c.send({t:'a',id:t.id});
+}
+function onData(id,c,m){
+ const x=peers.get(id),t=T.get(m.id);
+ switch(m.t){
+  case'hi':if(x){x.name=m.n;saved[id]=m.n;savePeers();render()}break;
+  case'o':{const n=mk({id:m.id,dir:'in',peer:id,name:String(m.n||'файл'),size:+m.s||0,type:m.y,c,st:'offer'});if(auto)accept(n,true);else toast('Входящий файл: '+n.name);break}
+  case'a':if(t&&t.dir==='out'&&t.st==='wait')t.res(true);break;
+  case'r':if(t&&t.dir==='out')end(t,'rej');break;
+  case'x':if(t)end(t,'err','Отменено другой стороной');break;
+  case'c':
+   if(!t||t.dir!=='in'||t.st!=='run'||!t.sink)break;
+   t.done+=m.d.byteLength;mark(t);
+   t.q=t.q.then(()=>t.st==='run'&&t.sink.w(m.d)).catch(()=>{if(t.st==='run'){if(live(t))c.send({t:'x',id:t.id});end(t,'err','Не удалось записать файл')}});
+   break;
+  case'e':
+   if(!t||t.dir!=='in'||t.st!=='run')break;
+   t.q=t.q.then(async()=>{
+    if(t.st!=='run')return;
+    const f=await t.sink.end();
+    if(t.done!==t.size)throw 0;
+    t.done=t.size;
+    if(f)t.url=URL.createObjectURL(f);
+    setSt(t,'ok');c.send({t:'k',id:t.id});
+    if(t.url)dl(t);
+   }).catch(()=>{if(t.st==='run'){if(live(t))c.send({t:'x',id:t.id});end(t,'err','Файл получен не полностью')}});
+   break;
+  case'k':if(t&&t.dir==='out'&&t.st==='run'){t.done=t.size;setSt(t,'ok')}break;
+ }
+}
+
+render();
+detect().then(()=>{render();start()});
+</script>
+</body>
+</html>
